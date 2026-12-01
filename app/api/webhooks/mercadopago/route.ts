@@ -1,6 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sendOrderNotification } from "@/lib/email";
 
+const SOURCE_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+  "fbclid",
+  "landing_page",
+] as const;
+
+function extractSource(metadata: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!metadata || typeof metadata !== "object") return out;
+  for (const key of SOURCE_KEYS) {
+    const value = (metadata as Record<string, unknown>)[key];
+    if (typeof value === "string" && value) out[key] = value;
+  }
+  return out;
+}
+
 // Mercado Pago llama a esta URL cuando cambia el estado de un pago.
 // La registramos como notification_url al crear la preferencia.
 export async function POST(request: NextRequest) {
@@ -51,6 +71,8 @@ export async function POST(request: NextRequest) {
           })) ?? [],
         total: payment.transaction_amount,
         currency: payment.currency_id,
+        orderId: payment.external_reference ?? undefined,
+        source: extractSource(payment.metadata),
       });
     }
   } catch (error) {

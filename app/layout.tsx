@@ -7,6 +7,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { MetaPixel } from "@/components/MetaPixel";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,6 +23,17 @@ export const metadata: Metadata = {
   title: "DG-INSMED | Autoinyectores DG-Ject",
   description:
     "El autoinyector argentino para semaglutida, tirzepatida, insulina, esclerosis múltiple, hormona de crecimiento, urología y más.",
+  // Verificación del dominio en Meta Business (Seguridad de la marca → Dominios).
+  ...(process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION
+    ? {
+        verification: {
+          other: {
+            "facebook-domain-verification":
+              process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION,
+          },
+        },
+      }
+    : {}),
 };
 
 export default function RootLayout({
@@ -42,6 +54,7 @@ export default function RootLayout({
             <Footer />
             <CartDrawer />
             <WhatsAppButton />
+            <MetaPixel />
           </CartProvider>
         </LanguageProvider>
       </body>

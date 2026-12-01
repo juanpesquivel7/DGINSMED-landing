@@ -1,6 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { CartItem } from "@/types/cart";
 import type { EnviaAddress, EnviaRate } from "@/lib/envia";
+import type { Attribution } from "@/lib/attribution";
+
+const ATTRIBUTION_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+  "fbclid",
+  "landing_page",
+  "captured_at",
+] as const;
+
+// Solo dejamos pasar claves conocidas y strings cortos.
+function sanitizeAttribution(input: unknown): Attribution {
+  const out: Record<string, string> = {};
+  if (!input || typeof input !== "object") return out;
+  for (const key of ATTRIBUTION_KEYS) {
+    const value = (input as Record<string, unknown>)[key];
+    if (typeof value === "string" && value) out[key] = value.slice(0, 200);
+  }
+  return out;
+}
 
 export async function POST(request: NextRequest) {
   const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
@@ -15,6 +38,10 @@ export async function POST(request: NextRequest) {
   const items = body.items as CartItem[];
   const address = body.address as EnviaAddress;
   const shipping = body.shipping as EnviaRate;
+  const attribution = sanitizeAttribution(body.attribution);
+  // Id propio del pedido: viaja a Mercado Pago como external_reference y
+  // sirve de eventID para no duplicar la compra en el píxel.
+  const orderId = `DG-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
 
   if (!items?.length || !address || !shipping) {
     return NextResponse.json(
@@ -59,6 +86,8 @@ export async function POST(request: NextRequest) {
             phone: { number: address.phone },
             email: address.email || undefined,
           },
+          external_reference: orderId,
+          metadata: { order_id: orderId, ...attribution },
           back_urls: {
             success: `${siteUrl}/checkout/exito`,
             failure: `${siteUrl}/checkout`,
@@ -80,7 +109,7 @@ export async function POST(request: NextRequest) {
     }
 
     const preference = await response.json();
-    return NextResponse.json({ initPoint: preference.init_point });
+    return NextResponse.json({ initPoint: preference.init_point, orderId });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Error desconocido" },

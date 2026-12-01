@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import { useLanguage } from "@/lib/language-context";
 import type { EnviaAddress, EnviaRate } from "@/lib/envia";
 import { AR_PROVINCES } from "@/lib/ar-provinces";
+import { trackPixel } from "@/lib/meta-pixel";
+import { getAttribution } from "@/lib/attribution";
+import { savePendingOrder } from "@/lib/pending-order";
 
 const emptyAddress: EnviaAddress = {
   name: "",
@@ -28,6 +31,19 @@ export default function CheckoutPage() {
   const [loadingRates, setLoadingRates] = useState(false);
   const [loadingPayment, setLoadingPayment] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const checkoutTracked = useRef(false);
+
+  useEffect(() => {
+    if (checkoutTracked.current || items.length === 0) return;
+    checkoutTracked.current = true;
+    trackPixel("InitiateCheckout", {
+      content_ids: items.map((i) => i.product.slug),
+      content_type: "product",
+      num_items: items.reduce((sum, i) => sum + i.quantity, 0),
+      value: subtotal,
+      currency: "ARS",
+    });
+  }, [items, subtotal]);
 
   const handleAddressChange = (field: keyof EnviaAddress, value: string) => {
     setAddress((prev) => ({ ...prev, [field]: value }));
@@ -62,10 +78,22 @@ export default function CheckoutPage() {
       const res = await fetch("/api/checkout/mercadopago", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, address, shipping: selectedRate }),
+        body: JSON.stringify({
+          items,
+          address,
+          shipping: selectedRate,
+          attribution: getAttribution(),
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "No se pudo iniciar el pago");
+      savePendingOrder({
+        orderId: data.orderId,
+        value: subtotal,
+        currency: "ARS",
+        contentIds: items.map((i) => i.product.slug),
+        numItems: items.reduce((sum, i) => sum + i.quantity, 0),
+      });
       clear();
       window.location.href = data.initPoint;
     } catch (err) {

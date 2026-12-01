@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { Product } from "@/types/product";
 import type { CartItem } from "@/types/cart";
+import { trackPixel } from "@/lib/meta-pixel";
 
 const STORAGE_KEY = "dginsmed_cart";
 
@@ -50,6 +51,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items, hydrated]);
 
   const addItem = useCallback((product: Product, quantity = 1) => {
+    trackPixel("AddToCart", {
+      content_ids: [product.slug],
+      content_name: product.name,
+      content_type: "product",
+      value: product.price * quantity,
+      currency: product.currency,
+    });
     setItems((prev) => {
       const existing = prev.find((i) => i.product.slug === product.slug);
       if (existing) {

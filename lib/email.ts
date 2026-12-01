@@ -15,6 +15,17 @@ interface OrderNotification {
   items: OrderItem[];
   total: number;
   currency: string;
+  orderId?: string;
+  // Origen de la venta (UTMs / fbclid guardados al entrar al sitio).
+  source?: Record<string, string>;
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 export async function sendOrderNotification(order: OrderNotification) {
@@ -38,6 +49,13 @@ export async function sendOrderNotification(order: OrderNotification) {
     )
     .join("");
 
+  const sourceEntries = Object.entries(order.source ?? {});
+  const sourceHtml = sourceEntries.length
+    ? `<h3 style="margin-top:16px;">Origen de la venta</h3><ul>${sourceEntries
+        .map(([k, v]) => `<li><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</li>`)
+        .join("")}</ul>`
+    : `<p style="margin-top:16px;"><strong>Origen:</strong> directo / sin campaña</p>`;
+
   await resend.emails.send({
     from,
     to,
@@ -45,6 +63,7 @@ export async function sendOrderNotification(order: OrderNotification) {
     html: `
       <h2>Nuevo pedido en DG-INSMED</h2>
       <p><strong>Pago ID:</strong> ${order.paymentId}</p>
+      <p><strong>Pedido:</strong> ${order.orderId ?? "-"}</p>
       <p><strong>Estado:</strong> ${order.status}</p>
       <p><strong>Cliente:</strong> ${order.payerName ?? "-"}</p>
       <p><strong>Email:</strong> ${order.payerEmail ?? "-"}</p>
@@ -60,6 +79,7 @@ export async function sendOrderNotification(order: OrderNotification) {
         <tbody>${itemsHtml}</tbody>
       </table>
       <p style="margin-top:12px;"><strong>Total: $${order.total.toLocaleString("es-AR")} ${order.currency}</strong></p>
+      ${sourceHtml}
     `,
   });
 }

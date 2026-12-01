@@ -1,13 +1,25 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import type { Product } from "@/types/product";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { YouTubeEmbed } from "@/components/YouTubeEmbed";
 import { useLanguage } from "@/lib/language-context";
+import { trackPixel } from "@/lib/meta-pixel";
 
 export function ProductDetail({ product }: { product: Product }) {
   const { locale, t } = useLanguage();
+
+  useEffect(() => {
+    trackPixel("ViewContent", {
+      content_ids: [product.slug],
+      content_name: product.name,
+      content_type: "product",
+      value: product.price,
+      currency: product.currency,
+    });
+  }, [product.slug, product.name, product.price, product.currency]);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
