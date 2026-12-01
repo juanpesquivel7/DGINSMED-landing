@@ -50,6 +50,7 @@ export type PixelEvent =
   | "ViewContent"
   | "AddToCart"
   | "InitiateCheckout"
+  | "AddPaymentInfo"
   | "Purchase"
   | "Contact";
 

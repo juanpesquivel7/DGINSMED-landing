@@ -21,7 +21,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DG-INSMED | Autoinyectores DG-Ject",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://dginsmed.online"
+  ),
+  // Cada página define su propio título; el template agrega la marca.
+  title: {
+    default: "DG-INSMED | Autoinyectores DG-Ject",
+    template: "%s | DG-INSMED",
+  },
   description:
     "El autoinyector argentino para semaglutida, tirzepatida, insulina, esclerosis múltiple, hormona de crecimiento, urología y más.",
   // Verificación del dominio en Meta Business (Seguridad de la marca → Dominios).

@@ -72,6 +72,13 @@ export default function CheckoutPage() {
 
   const goToPayment = async () => {
     if (!selectedRate) return;
+    track("AddPaymentInfo", {
+      content_ids: items.map((i) => i.product.slug),
+      content_type: "product",
+      value: subtotal,
+      currency: "ARS",
+      payment_type: "mercadopago",
+    });
     setError(null);
     setLoadingPayment(true);
     try {
@@ -205,7 +212,15 @@ export default function CheckoutPage() {
                           type="radio"
                           name="rate"
                           checked={selectedRate === rate}
-                          onChange={() => setSelectedRate(rate)}
+                          onChange={() => {
+                            setSelectedRate(rate);
+                            track("AddShippingInfo", {
+                              content_ids: items.map((i) => i.product.slug),
+                              value: subtotal,
+                              currency: "ARS",
+                              shipping_tier: `${rate.carrierDescription} - ${rate.serviceDescription}`,
+                            });
+                          }}
                         />
                         <span>
                           {rate.carrierDescription} — {rate.serviceDescription}

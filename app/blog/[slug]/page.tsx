@@ -17,7 +17,7 @@ export async function generateMetadata({
   const article = getArticleBySlug(slug);
   if (!article) return {};
   return {
-    title: `${article.title} | DG-INSMED`,
+    title: article.title,
     description: article.metaDescription,
   };
 }

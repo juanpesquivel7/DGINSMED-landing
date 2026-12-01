@@ -2,7 +2,7 @@ import Link from "next/link";
 import { articles } from "@/data/articles";
 
 export const metadata = {
-  title: "Blog | DG-INSMED",
+  title: "Blog",
   description:
     "Guías sobre autoinyección: GLP-1, insulina, terapia inyectable y cómo elegir el dispositivo de aplicación adecuado.",
 };
