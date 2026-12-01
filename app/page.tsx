@@ -1,6 +1,6 @@
 "use client";
 
-import { trackPixel } from "@/lib/meta-pixel";
+import { track } from "@/lib/analytics";
 import Image from "next/image";
 import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
@@ -71,7 +71,7 @@ export default function Home() {
             href="https://wa.me/5493415621580?text=Hola%2C%20quiero%20consultar%20precios%20al%20por%20mayor%20de%20DG-Ject."
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => trackPixel("Contact", { content_name: "whatsapp_mayorista" })}
+            onClick={() => track("Contact", { content_name: "whatsapp_mayorista" })}
             className="text-sm text-foreground/60 underline-offset-4 hover:text-foreground hover:underline"
           >
             {t("wholesaleNote")}

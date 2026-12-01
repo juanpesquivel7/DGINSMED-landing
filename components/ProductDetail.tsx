@@ -6,13 +6,13 @@ import type { Product } from "@/types/product";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { YouTubeEmbed } from "@/components/YouTubeEmbed";
 import { useLanguage } from "@/lib/language-context";
-import { trackPixel } from "@/lib/meta-pixel";
+import { track } from "@/lib/analytics";
 
 export function ProductDetail({ product }: { product: Product }) {
   const { locale, t } = useLanguage();
 
   useEffect(() => {
-    trackPixel("ViewContent", {
+    track("ViewContent", {
       content_ids: [product.slug],
       content_name: product.name,
       content_type: "product",

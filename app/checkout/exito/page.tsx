@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/lib/language-context";
-import { trackPixel } from "@/lib/meta-pixel";
+import { track } from "@/lib/analytics";
 import { markPaymentTracked, takePendingOrder } from "@/lib/pending-order";
 
 export default function CheckoutSuccessPage() {
@@ -20,7 +20,7 @@ export default function CheckoutSuccessPage() {
 
     const order = takePendingOrder();
     if (!order) return;
-    trackPixel(
+    track(
       "Purchase",
       {
         content_ids: order.contentIds,

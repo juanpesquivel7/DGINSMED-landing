@@ -6,7 +6,7 @@ import { useCart } from "@/lib/cart-context";
 import { useLanguage } from "@/lib/language-context";
 import type { EnviaAddress, EnviaRate } from "@/lib/envia";
 import { AR_PROVINCES } from "@/lib/ar-provinces";
-import { trackPixel } from "@/lib/meta-pixel";
+import { track } from "@/lib/analytics";
 import { getAttribution } from "@/lib/attribution";
 import { savePendingOrder } from "@/lib/pending-order";
 
@@ -36,7 +36,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (checkoutTracked.current || items.length === 0) return;
     checkoutTracked.current = true;
-    trackPixel("InitiateCheckout", {
+    track("InitiateCheckout", {
       content_ids: items.map((i) => i.product.slug),
       content_type: "product",
       num_items: items.reduce((sum, i) => sum + i.quantity, 0),

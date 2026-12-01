@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { MetaPixel } from "@/components/MetaPixel";
+import { GoogleTag } from "@/components/GoogleTag";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -55,6 +56,7 @@ export default function RootLayout({
             <CartDrawer />
             <WhatsAppButton />
             <MetaPixel />
+            <GoogleTag />
           </CartProvider>
         </LanguageProvider>
       </body>
